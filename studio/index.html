@@ -39,6 +39,7 @@ p{margin:0 0 .7em;text-wrap:pretty}.lead{font-size:1.1875rem;color:var(--muted);
 footer{margin-top:88px;border-top:1px solid var(--line);color:var(--muted);font-size:.9375rem}footer .wrap{padding-top:28px;padding-bottom:44px}
 @media (max-width:720px){.wrap{padding:0 20px}.list{grid-template-columns:1fr}.list li,.list li:nth-child(-n+2){grid-column:auto}.intro{padding-top:44px}.crumb{margin-top:28px}}
 .nb{white-space:nowrap}
+.why ul{margin:0;padding:0;list-style:none}.why li+li{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.why li p{margin:4px 0 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"1인기업 AI 팀 사례: 디자인 의뢰 답장과 견적 제안서","description":"단가표로 금액과 기간을 계산한 뒤 답장과 제안서를 씁니다. 단가표에 없는 항목은 금액을 말하지 않고 별도 견적으로 돌립니다.","thumbnailUrl":"https://uxdbea.com/ai-team-cases/media/studio.jpg","uploadDate":"2026-12-26T08:00:00+09:00","contentUrl":"https://uxdbea.com/ai-team-cases/media/studio.mp4","inLanguage":"ko"}</script>
 </head>
@@ -49,11 +50,11 @@ footer{margin-top:88px;border-top:1px solid var(--line);color:var(--muted);font-
 <div class="video"><video controls playsinline preload="none" poster="../media/studio.jpg" width="1920" height="1080" aria-label="1인기업 AI 팀 소개영상. 화면 속 글의 내용은 아래 본문에 있습니다."><source src="../media/studio.mp4" type="video/mp4">이 브라우저에서는 영상을 재생할 수 없습니다.</video></div>
 <h2>들어온 일</h2><p>다음 달에 카페를 열어요. 마음에 들 때까지 수정되나요? (요청 항목: 로고, 메뉴판, 명함 / 희망 기간: 14일)</p>
 <h2>코드가 계산한 것</h2><ul class="calc"><li>합계 750,000원(묶음가), 계약금 375,000원, 잔금 375,000원</li><li>별도 견적: 명함</li><li>필요한 기간 21일, 희망 14일 → 희망보다 7일 김</li></ul>
-<h2>검수에서 고친 곳</h2><div class="cmp"><div><h3>답장 초안</h3><p>작업 기간은 계약금 입금일부터 21일입니다.</p></div><div class="why"><h3>검수자AI의 지적</h3><p>희망 기간 14일과의 차이가 빠졌습니다.</p></div><div><h3>고친 글</h3><p>작업 기간은 계약금 입금일부터 21일입니다. 희망하신 14일보다 7일 더 걸립니다.</p></div></div>
+<h2>검수에서 고친 곳</h2><div class="cmp"><div><h3>답장 초안</h3><p>로고와 메뉴판 묶음은 750,000원(부가세 포함)이고, 작업 기간은 계약금 입금일부터 21일입니다. …</p><p>명함은 별도 견적으로 안내드립니다.</p></div><div class="why"><h3>검수자AI의 1차 지적 (원문)</h3><ul><li><b>중요 · 기준 ⑤ · 답장</b><p>“명함은 별도 견적으로 안내드립니다.”라고 명함의 처리 방식은 밝혔지만, 견적에 포함하지 않는 인쇄와 간판 제작은 답장에 명시하지 않았습니다. 제안서에는 해당 내용이 있으나 글마다 적용하는 기준 ⑤를 답장에서는 충족하지 못했습니다.</p><p>제안: 답장에도 인쇄와 간판 제작이 포함되지 않는다는 안내를 짧게 추가하세요.</p></li><li><b>사소 · 답장 · 일정 안내</b><p>“작업 기간은 계약금 입금일부터 21일입니다.”라는 안내는 정확하지만, 기획안에서 안내하기로 한 희망 기간 14일과의 차이인 7일이 빠져 있습니다. 오픈을 앞둔 의뢰인이 일정 조율의 필요성을 바로 파악하기 어렵습니다.</p><p>제안: 필요한 기간이 희망 기간보다 7일 더 길다는 점을 일정 안내에 덧붙이세요. 기존 21일 기준과 입금 후 착수 원칙은 유지하세요.</p></li></ul></div><div><h3>고친 글</h3><p>로고와 메뉴판 묶음은 750,000원(부가세 포함)입니다. 인쇄와 간판 제작은 포함되지 않으며, 명함은 별도 견적입니다.</p><p>작업 기간은 계약금 입금일부터 21일입니다. 희망하신 14일보다 7일 더 걸립니다.</p></div></div>
 <h2>완성된 글</h2><figure class="msg"><figcaption>답장 <span>351자</span></figcaption><p>안녕하세요, 스튜디오 모아입니다. 문의 감사합니다.</p><p>수정 횟수는 정해져 있습니다. 로고 시안은 2개를 드리고, 로고와 메뉴판에 각각 수정 2회가 포함됩니다. 추가 수정은 1회당 50,000원입니다.</p><p>로고와 메뉴판 묶음은 750,000원(부가세 포함)입니다. 인쇄와 간판 제작은 포함되지 않으며, 명함은 별도 견적입니다.</p><p>작업 기간은 계약금 입금일부터 21일입니다. 희망하신 14일보다 7일 더 걸립니다. 작업은 입금을 확인한 뒤 시작합니다.</p><p>아래 내용을 알려주시면 일정과 견적을 확정해 드리겠습니다.</p><p>- 카페 오픈 예정일</p><p>- 메뉴 수(A4 양면 1종 기준)</p><p>- 명함 종류 수와 들어갈 내용</p><p>자세한 조건은 제안서를 확인해 주세요.</p></figure><figure class="msg"><figcaption>제안서 <span>419자</span></figcaption><p>범위: 로고 디자인과 메뉴판 디자인(A4 양면 1종) 묶음입니다. 명함은 별도 견적으로 진행합니다.</p><p>포함하지 않는 것: 인쇄, 간판 제작</p><p>시안과 수정: 로고 시안은 2개입니다. 로고와 메뉴판에 각각 수정 2회가 포함됩니다. 추가 수정은 1회당 50,000원입니다.</p><p>일정: 계약금 입금일부터 21일입니다(로고는 입금 후 2주, 메뉴판은 로고 확정 후 1주). 계약금 입금 전에는 작업을 시작하지 않습니다.</p><p>비용: 로고·메뉴판 묶음 750,000원(부가세 포함)입니다. 개별 단가는 로고 600,000원, 메뉴판 200,000원입니다. 명함은 별도 견적이며 이 금액에 포함되지 않습니다.</p><p>결제: 계약금 50% 375,000원은 착수 전에, 잔금 50% 375,000원은 최종 파일 전달 전에 결제합니다(부가세 포함).</p><p>전달 파일: AI, PNG, PDF</p></figure>
 
 <h2>사람이 할 일</h2><ul class="todo"><li>답장과 제안서를 읽어 보고 직접 보내기</li><li>명함 견적은 수량과 사양을 받은 뒤 따로 내기</li><li>계약금 375,000원 입금을 확인한 뒤 작업 시작</li></ul>
 <p class="next"><a href="../gym/">다음 사례: 헬스장, 새 회원의 첫 2주 관리 문자</a></p></article></main>
-<footer><div class="wrap"><p>가게와 인물, 금액은 모두 가상입니다. 글은 2026년 12월 25일 AI 팀을 실제로 실행해 받은 결과입니다.</p><p>© 2026 서승연 · <a href="/">uxdbea.com</a></p></div></footer>
+<footer><div class="wrap"><p>가게와 인물, 금액은 모두 가상입니다. 완성된 글과 검수 지적은 2026년 12월 25일 AI 팀을 실제로 실행해 받은 결과이고, 영상에서 AI 팀이 일하는 장면은 과정을 요약한 것입니다.</p><p>© 2026 서승연 · <a href="/">uxdbea.com</a></p></div></footer>
 </body>
 </html>
