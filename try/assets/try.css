@@ -25,6 +25,7 @@ footer{margin-top:88px;border-top:1px solid var(--line);color:var(--muted);font-
 @media (max-width:720px){.wrap{padding:0 20px}.list{grid-template-columns:1fr}.list li,.list li:nth-child(-n+2){grid-column:auto}.intro{padding-top:44px}.crumb{margin-top:28px}}
 .nb{white-space:nowrap}
 .why ul{margin:0;padding:0;list-style:none}.why li+li{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.why li p{margin:4px 0 0}
+.go{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:20px 0 0;padding:16px 20px;background:var(--soft);border-radius:12px}.go p{margin:0;flex:1 1 260px}.go a{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:10px;background:var(--accent);color:var(--bg);font-weight:600;text-decoration:none}.go a:hover{text-decoration:underline}.go+.list{margin-top:32px}
 /* 체험 페이지에서만 쓰는 모양. 색 변수와 글꼴은 위 사례 페이지 것을 그대로 씁니다 */
 :root{--bad:#b3261e;--bad-bg:#fdecea;--warn:#7a5200;--warn-bg:#fdf1d8}
 @media (prefers-color-scheme:dark){:root{--bad:#ff9d94;--bad-bg:#3d1a18;--warn:#f3c56b;--warn-bg:#362a10}}

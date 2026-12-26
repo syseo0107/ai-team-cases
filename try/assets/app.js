@@ -163,10 +163,17 @@ for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('cl
 const T = records[C.testRecord]; const draft0 = sections(T.badDraft, T).map((s) => s.text)[0];
 const ta = $('[data-role=draft]'); const checkBox = $('[data-role=check]'); const judge = $('[data-role=judge]');
 function drawCheck() {
+  if (!ta.value.trim()) checkBox.replaceChildren(h('p', {}, '초안이 비어 있습니다. 글을 적으면 코드가 바로 검사합니다.'));
+  else drawFound();
+  drawJudge();
+}
+function drawFound() {
   const [p] = C.check(ta.value, base); const lines = [...p.fails.map((x) => ['걸림', x]), ...p.cautions.map((x) => ['주의', x])];
   checkBox.replaceChildren(h('p', { class: 'verdict' }, badge(p.state), h('span', {}, `${p.chars}자${p.max ? ` / 한도 ${p.max}자` : ''}`)),
     lines.length ? h('ul', { class: 'found' }, lines.map(([k, x]) => h('li', {}, h('b', { class: k === '걸림' ? 'bad-t' : 'warn-t' }, k), ` ${x}`))) : h('p', {}, '코드가 찾은 문제는 없습니다. 뜻이 맞는지는 검수자AI와 사람이 봅니다.'),
     p.cautions.length ? h('p', { class: 'note' }, '‘주의’는 약속인지 아닌지 코드가 알 수 없어 검수자AI에게 넘깁니다.') : '');
+}
+function drawJudge() {
   const isRec = ta.value.trim() === draft0; if (judge.dataset.on === String(isRec)) return; judge.dataset.on = String(isRec);
   if (!isRec) { judge.replaceChildren(h('p', { class: 'empty' }, '검수자AI의 판단은 실행 기록이 있는 초안에만 보여 드립니다.')); return; }
   const revs = T.steps.filter((s) => s.verdict); 
