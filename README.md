@@ -8,3 +8,5 @@ https://uxdbea.com/ai-team-cases/ 에 공개되는 정적 페이지입니다. �
 - `gym`, `flower`, `english`, `shop`, `studio`: 사례 페이지
 - `try`: 값을 바꿔 보는 페이지
 - `media/n8n`: n8n 3.7.6에서 찍은 화면
+
+교안 PDF는 이 저장소에 두지 않습니다. 첫 페이지의 신청 칸에 회사·기관 이메일을 적으면 n8n이 메일로 보냅니다.
