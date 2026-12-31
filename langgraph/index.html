@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangGraph 멀티 에이전트 동작 방식 | AI 팀 사례</title>
+<meta name="description" content="슈퍼바이저 에이전트가 담당 에이전트에게 일을 맡기는 두 구조를 실제 실행 기록으로 설명합니다. 질문을 동시에 나눠 맡기는 사내 문의 챗봇과, 계획을 세워 조사 보고서를 쓰는 파이프라인입니다.">
+<link rel="canonical" href="https://uxdbea.com/ai-team-cases/langgraph/">
+<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="uxdbea">
+<meta property="og:url" content="https://uxdbea.com/ai-team-cases/langgraph/"><meta property="og:title" content="LangGraph 멀티 에이전트 동작 방식 | AI 팀 사례"><meta property="og:description" content="슈퍼바이저 에이전트가 담당 에이전트에게 일을 맡기는 두 구조를 실제 실행 기록으로 설명합니다. 질문을 동시에 나눠 맡기는 사내 문의 챗봇과, 계획을 세워 조사 보고서를 쓰는 파이프라인입니다.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/cases.css?v=20261231">
+<style>
+/* 이 쪽에서만 쓰는 모양: 흐름 그림, 실행 기록 표, 숫자 줄 */
+code{padding:.08em .36em;border-radius:6px;background:var(--tile);font:500 .875em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:normal;overflow-wrap:anywhere}
+section>.kind{margin-bottom:4px}
+.fig{margin:28px 0 0;padding:32px 24px 24px;border:1px solid var(--line);border-radius:16px;background:var(--fill)}
+.fig figcaption{max-width:40em;margin:24px auto 0;text-align:center}
+.flow{display:flex;flex-direction:column;align-items:center;max-width:520px;margin:0 auto}
+.n{width:100%;max-width:340px;padding:11px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);text-align:center;line-height:1.5}
+.n b{display:block;font-weight:700}
+.n span{display:block;color:var(--muted);font-size:.9375rem}
+.n.main{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.n.io{width:auto;min-width:9rem;border-style:dashed;background:transparent}
+.ar{position:relative;display:block;flex:none;width:2px;height:30px;margin:0 auto 8px;background:var(--muted)}
+.ar::after{content:"";position:absolute;left:50%;bottom:-8px;border:6px solid transparent;border-top:8px solid var(--muted);border-bottom:0;transform:translateX(-50%)}
+.ar i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font:500 .8125rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-style:normal;white-space:nowrap}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;width:100%}
+.pair .n{max-width:none}
+.pair-note{margin:2px 0 6px;color:var(--accent);font-size:.9375rem;font-weight:600;text-align:center}
+.f2{max-width:420px;padding-left:40px}
+.loop{position:relative;display:flex;flex-direction:column;align-items:center;width:100%}
+.loop::before{content:"";position:absolute;left:-30px;top:30px;bottom:30px;width:30px;border:2px solid var(--accent);border-right:0;border-radius:12px 0 0 12px}
+.loop::after{content:"";position:absolute;left:-9px;top:24px;border:7px solid transparent;border-left:9px solid var(--accent);border-right:0}
+.trace{margin-top:20px}
+.trace th:first-child{width:5.4em}
+.trace .w-who{width:30%}.trace .w-plan{width:22%}.trace .w-log{width:18%}
+.trace td{font-variant-numeric:tabular-nums}
+td,dd,li,figcaption{text-wrap:pretty}
+.q{margin-top:24px;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:16px 40px;margin:24px 0 0}
+.stats div{display:flex;flex-direction:column-reverse}
+.stats dt{color:var(--muted);font-size:.9375rem}
+.stats dd{margin:0;font:800 1.75rem/1.2 var(--d);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.plan{margin:8px 0 0;padding-left:1.4em}.plan li+li{margin-top:4px}
+.toc{margin:8px 0 0;padding-left:1.4em}.toc ol{margin:2px 0 6px;padding-left:1.2em;list-style:none;color:var(--muted)}
+.rows.long>div{grid-template-columns:minmax(0,1fr);gap:4px}
+h3{margin-top:48px;line-height:1.3;text-wrap:balance}
+section>h2+h3,section>p+h3{margin-top:40px}
+@media (max-width:720px){
+  .fig{margin-inline:-20px;padding:28px 16px 20px;border-radius:0;border-inline:0}
+  .pair{gap:0 10px}.n{padding:10px 12px}
+  .f2{padding-left:36px}
+  .stats{gap:14px 28px}.stats dd{font-size:1.5rem}
+  .trace th:first-child{width:4.2em}.trace .w-who{width:34%}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 바로가기</a>
+<header class="top"><div class="wrap"><a class="brand" href="/"><svg aria-hidden="true" viewBox="0 0 32 32" width="28" height="28" fill="currentColor"><path fill-rule="evenodd" d="M8 0H24A8 8 0 0 1 32 8V24A8 8 0 0 1 24 32H8A8 8 0 0 1 0 24V8A8 8 0 0 1 8 0ZM10 6H11A1.5 1.5 0 0 1 12.5 7.5V12H18.5A5 5 0 0 1 23.5 17V26H10A1.5 1.5 0 0 1 8.5 24.5V7.5A1.5 1.5 0 0 1 10 6ZM14 16H18A1.5 1.5 0 0 1 19.5 17.5V20.5A1.5 1.5 0 0 1 18 22H14A1.5 1.5 0 0 1 12.5 20.5V17.5A1.5 1.5 0 0 1 14 16Z"/></svg><span>uxdbea</span></a><nav aria-label="사이트"><a href="../">AI 팀 사례</a></nav></div></header>
+<main id="main" class="wrap"><article>
+<div class="head"><p class="kind">코드로 만든 AI 에이전트</p><h1>LangGraph 멀티 에이전트 동작 방식</h1>
+<p class="lead"><span class="ln">Python 라이브러리 LangGraph로 만든 멀티 에이전트 두 가지입니다.</span> <span class="ln">슈퍼바이저 에이전트가 담당 에이전트에게 일을 맡기고, 돌아온 결과를 보고 다음 일을 정합니다.</span></p></div>
+
+<section aria-labelledby="diff"><h2 id="diff">n8n 사례와 다른 점</h2>
+<p>AI 팀 사례 다섯 가지는 n8n에서 노드를 이어 일하는 순서를 미리 정했습니다. 여기서는 실행하는 동안 슈퍼바이저가 다음에 일할 에이전트를 고릅니다.</p>
+<table>
+<thead><tr><th scope="col">구분</th><th scope="col">n8n AI 팀 사례</th><th scope="col">LangGraph 멀티 에이전트</th></tr></thead>
+<tbody>
+<tr><th scope="row">만드는 방법</th><td>n8n 화면에서 노드를 연결</td><td>Python 코드</td></tr>
+<tr><th scope="row">다음 일을 정하는 곳</th><td>미리 연결한 노드 순서</td><td>실행 중에 슈퍼바이저가 판단</td></tr>
+<tr><th scope="row">AI 모델</th><td>Gemini가 방향, Claude가 글, GPT가 검수</td><td>모든 에이전트가 gpt-4o</td></tr>
+</tbody></table>
+</section>
+
+<section aria-labelledby="tool"><p class="kind">예시 1 · 사내 문의 챗봇</p><h2 id="tool">도구 호출 기반 슈퍼바이저</h2>
+<p>직원 질문에 답하는 챗봇입니다. 슈퍼바이저는 직접 답을 찾지 않고, 담당 에이전트에게 넘기는 도구를 부릅니다. 서로 기다릴 필요가 없는 질문 두 개가 함께 오면 두 담당에게 동시에 넘깁니다.</p>
+<figure class="fig">
+<div class="flow">
+<div class="n io">질문</div>
+<span class="ar" aria-hidden="true"></span>
+<div class="n main"><b>슈퍼바이저</b><span>넘기는 도구 중 필요한 것을 부릅니다</span></div>
+<div class="pair" aria-hidden="true"><span class="ar"></span><span class="ar"></span></div>
+<div class="pair">
+<div class="n"><b>FAQ 에이전트</b><span>사내 규정 도구 4개</span></div>
+<div class="n"><b>웹 검색 에이전트</b><span>웹 검색, 출처 링크</span></div>
+</div>
+<p class="pair-note">질문 두 개가 함께 오면 같은 단계에서 동시에 실행</p>
+<div class="pair" aria-hidden="true"><span class="ar"></span><span class="ar"></span></div>
+<div class="n main"><b>슈퍼바이저</b><span>돌아온 결과로 하나의 답을 씁니다</span></div>
+<span class="ar" aria-hidden="true"></span>
+<div class="n io">답변</div>
+</div>
+<figcaption>담당 에이전트는 대화 전체가 아니라 슈퍼바이저가 쓴 질문 한 줄 <code>query</code>만 받습니다.</figcaption>
+</figure>
+
+<h3 id="tool-roles">하는 일</h3>
+<dl class="rows">
+<div><dt>슈퍼바이저</dt><dd>담당에게 넘기는 도구 <code>transfer_<wbr>to_<wbr>faq</code>와 <code>transfer_<wbr>to_<wbr>web_<wbr>search</code>만 가집니다. 도구 설명을 보고 어느 담당에게 넘길지 정하고, 돌아온 결과로 최종 답을 씁니다.</dd></div>
+<div><dt>FAQ 에이전트</dt><dd>휴가, 근무 시간, 복리후생, 담당 부서 연락처를 조회하는 도구 4개로 답합니다. 규정에 없는 질문에는 “등록된 정보가 없습니다”라고 답합니다.</dd></div>
+<div><dt>웹 검색 에이전트</dt><dd>웹을 검색해 찾은 내용만 정리하고, 답 끝에 출처 링크를 붙입니다.</dd></div>
+<div><dt>넘기는 방법</dt><dd>부른 도구가 하나면 그 담당으로 이동합니다. 두 개면 LangGraph의 <code>Send</code>로 두 담당을 같은 단계에 함께 실행합니다.</dd></div>
+</dl>
+
+<h3 id="tool-run">실행 기록</h3>
+<dl class="rows long">
+<div><dt>“연차 신청은 어떻게 해?”</dt><dd><code>transfer_<wbr>to_<wbr>faq</code> 하나만 불러 FAQ 에이전트만 실행했습니다. gpt-4o를 4번 불렀습니다. 답: 연차 신청은 사용 3일 전까지 HR 포털에서 신청한 후 팀장 승인을 받아야 합니다.</dd></div>
+<div><dt>“연차 규정 알려주고 최근 AI 뉴스도 찾아줘”</dt><dd>넘기는 도구 두 개를 한 번에 불렀고, 두 에이전트가 같은 단계에서 동시에 실행했습니다. gpt-4o를 6번 부르고 웹 검색을 1번 했습니다. 세 번 실행해 세 번 모두 아래 순서로 처리했습니다.</dd></div>
+</dl>
+<table class="trace">
+<thead><tr><th scope="col">단계</th><th scope="col" class="w-who">실행한 곳</th><th scope="col">한 일</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>슈퍼바이저</td><td><code>transfer_<wbr>to_<wbr>faq</code>와 <code>transfer_<wbr>to_<wbr>web_<wbr>search</code>를 한 번에 호출</td></tr>
+<tr><td>2</td><td>FAQ 에이전트, 웹 검색 에이전트</td><td>같은 단계에서 동시에 실행. 각자 질문 한 줄만 받음</td></tr>
+<tr><td>3</td><td>슈퍼바이저</td><td>연차 규정과 뉴스 출처 링크를 합쳐 답변</td></tr>
+</tbody></table>
+</section>
+
+<section aria-labelledby="plan"><p class="kind">예시 2 · 조사 보고서 자동 작성</p><h2 id="plan">플래닝 기반 슈퍼바이저</h2>
+<p>주제 한 줄을 받아 웹 조사를 거쳐 Markdown 보고서 파일을 저장합니다. 계획을 세우는 planning과 단계를 맡기는 supervisor를 나눠, 긴 일을 한 단계씩 처리합니다.</p>
+<figure class="fig">
+<div class="flow f2">
+<div class="n io">주제 한 줄</div>
+<span class="ar" aria-hidden="true"></span>
+<div class="loop">
+<div class="n main"><b>planning</b><span>계획을 세우거나 남은 계획을 고칩니다</span></div>
+<span class="ar" aria-hidden="true"><i>plan</i></span>
+<div class="n main"><b>supervisor</b><span>계획의 맨 앞 단계 하나를 맡깁니다</span></div>
+<div class="pair" aria-hidden="true"><span class="ar"></span><span class="ar"></span></div>
+<div class="pair">
+<div class="n"><b>research</b><span>웹 조사</span></div>
+<div class="n"><b>canvas</b><span>보고서 작성과 저장</span></div>
+</div>
+<p class="pair-note">단계마다 둘 중 하나만 실행</p>
+<div class="pair" aria-hidden="true"><span class="ar"></span><span class="ar"></span></div>
+<div class="n main"><b>supervisor</b><span>결과를 <code>past_<wbr>steps</code>에 적고 planning으로 돌려보냅니다</span></div>
+</div>
+</div>
+<figcaption>왼쪽 화살표처럼 planning, supervisor, 담당 에이전트, supervisor 순서를 남은 단계가 없을 때까지 반복합니다. 보고서 저장이 확인되면 planning이 최종 답을 쓰고 끝냅니다.</figcaption>
+</figure>
+
+<h3 id="plan-roles">하는 일</h3>
+<dl class="rows">
+<div><dt>planning</dt><dd>계획을 세우고, 단계가 끝날 때마다 남은 계획을 고칩니다. 다시 계획할 때는 처음 요청과 현재 계획, 끝난 단계의 결과만 봅니다. 인사처럼 계획이 필요 없는 말에는 바로 답하고 끝냅니다. 보고서 파일을 저장했다는 결과가 있어야 일을 끝냅니다.</dd></div>
+<div><dt>supervisor</dt><dd>계획의 맨 앞 단계 하나만 보고 research와 canvas 중 하나에게 맡깁니다. 결과가 돌아오면 (단계, 결과)를 기록하고 planning으로 돌려보냅니다.</dd></div>
+<div><dt>research</dt><dd>웹을 검색하고, 사실마다 출처 링크를 붙여 정리합니다.</dd></div>
+<div><dt>canvas</dt><dd>조사 결과만 근거로 목차와 본문을 한 번에 쓰고, 파일로 저장합니다.</dd></div>
+</dl>
+
+<h3 id="plan-state">그래프가 기억하는 값</h3>
+<dl class="rows">
+<div><dt><code>plan</code></dt><dd>남은 단계 목록입니다. 맨 앞이 지금 할 일입니다.</dd></div>
+<div><dt><code>past_<wbr>steps</code></dt><dd>끝난 단계와 그 결과입니다.</dd></div>
+<div><dt><code>next</code></dt><dd>다음에 일할 담당입니다.</dd></div>
+</dl>
+<p class="hint" style="margin-top:12px">일을 끝낼 때 <code>plan</code>과 <code>past_<wbr>steps</code>를 비웁니다. 같은 대화에서 다음 요청을 받으면 새 계획부터 세웁니다.</p>
+
+<h3 id="plan-example">계획 예시</h3>
+<dl class="rows long">
+<div><dt>“안녕하세요”</dt><dd>계획 없이 바로 답하고 끝냅니다. 답: 안녕하세요! 어떻게 도와드릴까요?</dd></div>
+<div><dt>“최근 1년 생성형 AI 에이전트 동향 보고서 작성해줘”</dt><dd>3단계 계획을 세우고 supervisor로 넘깁니다.
+<ol class="plan">
+<li>최근 1년간 생성형 AI 에이전트의 주요 발전 및 동향을 조사한다.</li>
+<li>생성형 AI 에이전트의 산업별 활용 사례와 영향을 조사한다.</li>
+<li>조사한 내용을 바탕으로 최근 1년 생성형 AI 에이전트 동향 보고서를 작성하고 파일로 저장한다.</li>
+</ol></dd></div>
+</dl>
+
+<h3 id="plan-run">실행 기록</h3>
+<p class="q">입력: “최근 1년 생성형 AI 에이전트 동향 요약 보고서를 작성해줘. 산업별 사례 2개와 도입 시 검토할 점을 포함해줘.”</p>
+<table class="trace">
+<thead><tr><th scope="col">라운드</th><th scope="col" class="w-plan">남은 계획</th><th scope="col">맡은 담당</th><th scope="col" class="w-log">기록</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>4단계</td><td>research</td><td>1건</td></tr>
+<tr><td>2</td><td>3단계</td><td>research</td><td>2건</td></tr>
+<tr><td>3</td><td>2단계</td><td>research</td><td>3건</td></tr>
+<tr><td>4</td><td>1단계</td><td>canvas</td><td>4건</td></tr>
+<tr><td>끝</td><td>비움</td><td>planning이 최종 답변</td><td>비움</td></tr>
+</tbody></table>
+<p style="margin-top:16px">이 실행에서는 계획이 조사 3단계와 작성 1단계, 모두 4단계로 나왔습니다. 라운드마다 planning이 끝난 단계를 빼고 남은 계획을 다시 세웠습니다. 계획의 단계 수는 요청과 실행마다 달라집니다.</p>
+<dl class="stats">
+<div><dt>실행 단계</dt><dd>17</dd></div>
+<div><dt>걸린 시간(초)</dt><dd>36</dd></div>
+<div><dt>gpt-4o 호출</dt><dd>21</dd></div>
+<div><dt>웹 검색</dt><dd>4</dd></div>
+<div><dt>비용(달러)</dt><dd>0.10</dd></div>
+</dl>
+<details><summary>저장된 보고서의 목차</summary>
+<p>최근 생성형 AI 에이전트 동향 보고서</p>
+<ol class="toc">
+<li>생성형 AI 에이전트의 전반적인 동향<ol><li>1.1 에이전트의 역할 변화</li><li>1.2 작업 특화 모델의 증가</li><li>1.3 멀티모달 인터페이스의 기본화</li></ol></li>
+<li>산업별 생성형 AI 에이전트 사례<ol><li>2.1 헬스케어 산업 사례</li><li>2.2 금융 산업 사례</li></ol></li>
+<li>생성형 AI 에이전트 도입 시 검토할 점<ol><li>3.1 데이터 품질 및 거버넌스</li><li>3.2 지연, 신뢰성 및 비용</li><li>3.3 보안, 편향 및 위험 관리</li><li>3.4 인간의 개입</li></ol></li>
+</ol>
+<p class="hint">소절 9개에 모두 출처 링크가 붙었습니다. 내용은 웹 검색 결과에 따라 실행마다 달라집니다.</p>
+</details>
+</section>
+
+<section aria-labelledby="compare"><h2 id="compare">두 구조 비교</h2>
+<table>
+<thead><tr><th scope="col">구분</th><th scope="col">도구 호출 기반</th><th scope="col">플래닝 기반</th></tr></thead>
+<tbody>
+<tr><th scope="row">맡기는 단위</th><td>질문 하나</td><td>계획의 한 단계</td></tr>
+<tr><th scope="row">실행 순서</th><td>서로 기다리지 않는 일은 동시에</td><td>한 단계씩, 끝날 때마다 다시 계획</td></tr>
+<tr><th scope="row">기억하는 값</th><td>대화, 질문 한 줄 <code>query</code></td><td>계획 <code>plan</code>, 끝난 단계 <code>past_<wbr>steps</code></td></tr>
+<tr><th scope="row">끝내는 에이전트</th><td>슈퍼바이저</td><td>planning</td></tr>
+<tr><th scope="row">결과</th><td>짧은 통합 답변</td><td>파일로 저장한 보고서</td></tr>
+<tr><th scope="row">잘 맞는 일</th><td>순서와 상관없는 질문 여러 개</td><td>조사한 뒤 쓰는 긴 작업</td></tr>
+</tbody></table>
+</section>
+
+<p class="next"><a href="../">AI 팀 사례로 돌아가기</a></p>
+</article></main>
+<footer><div class="wrap"><p>실행 기록은 2026년 12월 31일 시연용 코드를 gpt-4o로 실행한 결과입니다. 사내 규정은 가상 규정이고, 웹 검색에는 Tavily를 썼습니다.</p><p>© 2026 서승연 · <a href="/">uxdbea.com</a></p></div></footer>
+</body>
+</html>

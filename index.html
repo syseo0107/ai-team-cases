@@ -77,7 +77,7 @@
 </tbody></table></section>
 
 <section aria-labelledby="lesson"><h2 id="lesson">직접 만들기</h2>
-<p>n8n으로 만드는 예시입니다. 만드는 순서와 설정값은 <a href="#get">교안 PDF</a>에 있습니다.</p>
+<p>n8n으로 만드는 예시입니다. 만드는 순서와 설정값은 <a href="#get">교안 PDF</a>에 있습니다. Python 코드로 만든 멀티 에이전트는 <a href="langgraph/">LangGraph 멀티 에이전트 동작 방식</a>에서 볼 수 있습니다.</p>
 <div class="ex"><div><h3 id="workflow">워크플로우 구축</h3><p>문의 메일이 오면 AI가 유형을 나누고 구글 스프레드시트에 기록합니다. 급한 문의는 Slack으로 알리고, 나머지는 Notion에 할 일로 올립니다.</p></div>
 <figure><div class="sc"><a href="media/n8n/ex-workflow.webp"><picture><source media="(max-width:720px)" srcset="media/n8n/ex-workflow-m.webp" width="1100" height="581"><img src="media/n8n/ex-workflow.webp" width="982" height="519" alt="n8n 화면. Gmail 새 문의 메일, 문의 분류, 구글 스프레드시트 문의 대장에 기록, 급한 문의인가 조건, Slack 담당자에게 알림, Notion 할 일로 등록 노드가 이어져 있다. 문의 분류에는 OpenAI 모델이 연결되어 있다." loading="lazy"></picture></a></div></figure></div>
 <div class="ex"><div><h3 id="assistant">AI 어시스턴트 구축</h3><p>꽃집의 기준표를 보고 가격과 픽업 시간을 답합니다. 예약 장부는 연결하지 않아 예약이 되는지는 답하지 않습니다.</p></div>
